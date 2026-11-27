@@ -74,9 +74,12 @@ version_info = ({})
 
 
 def get_version():
+    # Use an explicit namespace: exec() no longer updates function locals()
+    # under PEP 667 (Python 3.13+), which caused KeyError on 3.15.
+    version_ns = {}
     with open(version_file, 'r') as f:
-        exec(compile(f.read(), version_file, 'exec'))
-    return locals()['__version__']
+        exec(compile(f.read(), version_file, 'exec'), version_ns)
+    return version_ns['__version__']
 
 
 def make_cuda_ext(name, module, sources, sources_cuda=None):
